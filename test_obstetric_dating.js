@@ -1,0 +1,27 @@
+const assert = require('assert');
+const od = require('./obstetric-dating.js');
+
+assert.equal(od.iso(od.eddFromLmp('2026-01-01')), '2026-10-08');
+assert.equal(od.iso(od.eddFromLmp('2026-01-01', 32)), '2026-10-12');
+assert.equal(od.iso(od.eddFromLmp('2026-01-01', 25)), '2026-10-05');
+assert.equal(od.iso(od.eddFromConception('2026-01-15')), '2026-10-08');
+assert.equal(od.iso(od.conceptionFromEdd('2026-10-08')), '2026-01-15');
+assert.equal(od.iso(od.eddFromIvfTransfer('2026-02-01', 3)), '2026-10-22');
+assert.equal(od.iso(od.eddFromIvfTransfer('2026-02-01', 5)), '2026-10-20');
+assert.equal(od.iso(od.eddFromIvfTransfer('2026-02-01', 6)), '2026-10-19');
+assert.equal(od.iso(od.eddFromEggRetrieval('2026-01-27')), od.iso(od.eddFromIvfTransfer('2026-02-01', 5)));
+assert.equal(od.iso(od.eddFromLmp('2027-06-01')), '2028-03-07');
+const ga = od.gestationalAgeFromLmp('2026-01-01', '2026-03-12');
+assert.deepEqual([ga.weeks, ga.extraDays, ga.trimester], [10, 0, 1]);
+assert.equal(od.gestationalAgeFromEdd('2026-10-08', '2026-10-08').label, '40+0');
+let fw = od.fertileWindow('2026-01-01', 28);
+assert.equal(od.iso(fw.ovulation), '2026-01-15');
+assert.equal(od.iso(fw.windowStart), '2026-01-10');
+fw = od.fertileWindow('2026-01-01', 30, 13);
+assert.equal(od.iso(fw.ovulation), '2026-01-18');
+assert.equal(od.iso(fw.nextPeriod), '2026-01-31');
+assert.equal(od.hcgDoublingTimeHours(100, 200, 48), 48);
+assert.ok(Math.abs(od.hcgDoublingTimeHours(120, 260, 48) - 43.03) < 0.01);
+assert.ok(od.hcgDoublingTimeHours(500, 300, 48) < 0);
+assert.ok(Math.abs(od.hcgPercentChange48h(100, 150, 24) - 125) < 1e-9);
+console.log('JS tests passed');
