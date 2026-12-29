@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Pregnancy Due Date &amp; Gestational Age Calculator Widget | PregCalc</title>
+<meta name="description" content="Free embeddable pregnancy due date and gestational age calculator: last menstrual period with cycle-length adjustment, conception date, or IVF Day 3 / Day 5 transfer.">
+<style>
+:root{--ink:#2a2430;--muted:#5e5566;--line:#eadfe6;--paper:#fffaf8;--card:#fff;--rose:#9d3d62;--rose-dark:#7c2d4d;--blush:#f8e8ee;--teal:#1f6f6a}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.45;font-size:15px}
+.w{max-width:560px;margin:0 auto;padding:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(74,36,54,.07)}
+h1{margin:0 0 10px;font-size:1.15rem;line-height:1.25;color:var(--rose-dark)}
+.tabs{display:flex;gap:4px;background:var(--blush);padding:4px;border-radius:12px}
+.tab{flex:1;border:0;background:transparent;color:var(--rose-dark);font:inherit;font-size:.88rem;font-weight:650;padding:7px 4px;border-radius:9px;cursor:pointer;min-width:0}
+.tab.is-active{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(74,36,54,.12)}
+.panel{margin-top:12px;display:grid;gap:10px}
+.panel[hidden]{display:none}
+label,legend{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:650}
+input[type=date],input[type=number]{font:inherit;font-weight:500;color:var(--ink);border:1px solid #d9c9d2;border-radius:10px;padding:8px 10px;background:#fff;width:100%;min-width:0}
+input:focus,.tab:focus-visible,.primary:focus-visible,a:focus-visible{outline:3px solid #f0b7cb;outline-offset:2px}
+.stage{border:1px solid #d9c9d2;border-radius:10px;margin:0;padding:6px 10px 8px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.stage legend{padding:0 4px}
+.choice{flex-direction:row;align-items:center;gap:6px;font-weight:550}
+.hint{margin:0;color:var(--muted);font-size:.82rem}
+.primary{border:0;background:var(--rose);color:#fff;font:inherit;font-weight:700;border-radius:10px;padding:10px 16px;cursor:pointer;width:100%}
+.primary:hover{background:var(--rose-dark)}
+.error{margin:10px 0 0;color:#8d1d3a;background:#fdecef;border-radius:10px;padding:8px 10px;font-size:.9rem}
+.results{margin-top:12px}
+.results[hidden],.error[hidden]{display:none}
+.result-main{background:linear-gradient(135deg,#9d3d62,#c45d7a);color:#fff;border-radius:12px;padding:12px 14px}
+.result-main .label{margin:0;opacity:.9;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.edd{margin:2px 0 4px;font-size:1.35rem;font-weight:750;line-height:1.2}
+.method-note{margin:0;opacity:.95;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}
+.stats div{background:#fbf6f8;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.stats dt{color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.stats dd{margin:2px 0 0;font-size:1rem;font-weight:700;overflow-wrap:anywhere}
+.foot{margin-top:10px;font-size:.78rem;color:var(--muted)}
+.foot p{margin:4px 0}
+.foot a{color:var(--teal);font-weight:650}
+@media (min-width:480px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.primary{width:auto}}
+@media (max-width:340px){.w{padding:6px}.card{padding:10px}.tab{font-size:.8rem}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="card">
+    <h1>Pregnancy Due Date &amp; Gestational Age Calculator</h1>
+    <div class="tabs" role="tablist" aria-label="Dating method">
+      <button type="button" class="tab is-active" role="tab" id="tab-lmp" aria-controls="panel-lmp" aria-selected="true">Last period</button>
+      <button type="button" class="tab" role="tab" id="tab-conception" aria-controls="panel-conception" aria-selected="false">Conception</button>
+      <button type="button" class="tab" role="tab" id="tab-ivf" aria-controls="panel-ivf" aria-selected="false">IVF transfer</button>
+    </div>
+
+    <form id="panel-lmp" class="panel" role="tabpanel" aria-labelledby="tab-lmp" novalidate>
+      <label>First day of last menstrual period
+        <input type="date" id="lmp" required></label>
+      <label>Average cycle length (days)
+        <input type="number" id="cycle" min="20" max="45" step="1" value="28" inputmode="numeric"></label>
+      <label>Gestational age on
+        <input type="date" id="asof-lmp"></label>
+      <p class="hint">Naegele&rsquo;s rule: due date = LMP + 280 days, plus (cycle length &minus; 28).</p>
+      <button type="submit" class="primary">Calculate</button>
+    </form>
+
+    <form id="panel-conception" class="panel" role="tabpanel" aria-labelledby="tab-conception" hidden novalidate>
+      <label>Conception date (or ovulation / egg retrieval)
+        <input type="date" id="conception" required></label>
+      <label>Gestational age on
+        <input type="date" id="asof-conception"></label>
+      <p class="hint">Due date = conception date + 266 days.</p>
+      <button type="submit" class="primary">Calculate</button>
+    </form>
+
+    <form id="panel-ivf" class="panel" role="tabpanel" aria-labelledby="tab-ivf" hidden novalidate>
+      <label>Embryo transfer date
+        <input type="date" id="transfer" required></label>
+      <fieldset class="stage">
+        <legend>Embryo stage</legend>
+        <label class="choice"><input type="radio" name="stage" value="3" checked> Day 3</label>
+        <label class="choice"><input type="radio" name="stage" value="5"> Day 5</label>
+      </fieldset>
+      <label>Gestational age on
+        <input type="date" id="asof-ivf"></label>
+      <p class="hint">Day 3 transfer: + 263 days. Day 5 transfer: + 261 days.</p>
+      <button type="submit" class="primary">Calculate</button>
+    </form>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div id="results" class="results" hidden aria-live="polite">
+      <div class="result-main">
+        <p class="label">Estimated due date</p>
+        <p id="edd" class="edd"></p>
+        <p id="method-note" class="method-note"></p>
+      </div>
+      <dl class="stats">
+        <div><dt>Gestational age</dt><dd id="ga"></dd></div>
+        <div><dt>Pregnancy week</dt><dd id="week"></dd></div>
+        <div><dt>Trimester</dt><dd id="trimester"></dd></div>
+        <div><dt>Equivalent LMP</dt><dd id="equiv-lmp"></dd></div>
+        <div><dt>Until due date</dt><dd id="remaining"></dd></div>
+      </dl>
+    </div>
+
+    <div class="foot">
+      <p>Estimate only, not medical advice. Only about 1 in 20 babies arrives on the due date; confirm dating with your midwife or doctor.</p>
+      <p>Calculator by <a href="https://pregcalc.com/due-date-calculator/" target="_blank" rel="noopener">PregCalc</a> &middot; <a href="https://doi.org/10.5281/zenodo.25543957" target="_blank" rel="noopener">Open dating dataset</a></p>
+    </div>
+  </div>
+</div>
+<script>
+/* Pregnancy due date and gestational age math.
+ * Source conventions: PregCalc Open Obstetric Dating Reference Dataset (v1)
+ * https://doi.org/10.5281/zenodo.25543957
+ * EDD from LMP = LMP + 280 + (cycle length - 28)
+ * EDD from conception = conception + 266
+ * Day-3 transfer: EDD = transfer + 263 ; Day-5 transfer: EDD = transfer + 261
+ * Equivalent LMP = EDD - 280 ; GA (days) = 280 - (EDD - on date)
+ */
+(function (root) {
+  'use strict';
+  var DAY_MS = 86400000, GESTATION_FROM_LMP_DAYS = 280, AVERAGE_CYCLE_DAYS = 28;
+  var GESTATION_FROM_CONCEPTION_DAYS = 266;
+  var IVF_DAYS_TO_EDD = { 3: 263, 5: 261 };
+
+  function parseISODate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return dt;
+  }
+  function addDays(date, n) { return new Date(date.getTime() + n * DAY_MS); }
+  function diffDays(later, earlier) { return Math.round((later.getTime() - earlier.getTime()) / DAY_MS); }
+  function iso(date) { return date.toISOString().slice(0, 10); }
+  function formatLong(date) {
+    return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
+
+  function eddFromLmp(lmpISO, cycleLength) {
+    var lmp = parseISODate(lmpISO);
+    if (!lmp) throw new Error('Enter a valid last menstrual period date.');
+    var cycle = Number(cycleLength);
+    if (!Number.isInteger(cycle) || cycle < 20 || cycle > 45) throw new Error('Cycle length should be a whole number from 20 to 45 days.');
+    var edd = addDays(lmp, GESTATION_FROM_LMP_DAYS + cycle - AVERAGE_CYCLE_DAYS);
+    return { method: 'lmp', lmp: lmp, cycleLength: cycle, adjustmentDays: cycle - AVERAGE_CYCLE_DAYS, edd: edd, equivalentLmp: addDays(edd, -GESTATION_FROM_LMP_DAYS) };
+  }
+
+  function eddFromConception(conceptionISO) {
+    var c = parseISODate(conceptionISO);
+    if (!c) throw new Error('Enter a valid conception date.');
+    var edd = addDays(c, GESTATION_FROM_CONCEPTION_DAYS);
+    return { method: 'conception', conception: c, edd: edd, equivalentLmp: addDays(edd, -GESTATION_FROM_LMP_DAYS) };
+  }
+
+  function eddFromIvfTransfer(transferISO, embryoDay) {
+    var transfer = parseISODate(transferISO);
+    if (!transfer) throw new Error('Enter a valid embryo transfer date.');
+    var day = Number(embryoDay);
+    if (!(day in IVF_DAYS_TO_EDD)) throw new Error('Choose a Day 3 or Day 5 transfer.');
+    var edd = addDays(transfer, IVF_DAYS_TO_EDD[day]);
+    return { method: 'ivf', transfer: transfer, embryoDay: day, daysTransferToEdd: IVF_DAYS_TO_EDD[day], edd: edd, equivalentLmp: addDays(edd, -GESTATION_FROM_LMP_DAYS) };
+  }
+
+  function gestationalAge(edd, onDate) {
+    var days = GESTATION_FROM_LMP_DAYS - diffDays(edd, onDate);
+    var weeks = Math.floor(days / 7);
+    var extraDays = ((days % 7) + 7) % 7;
+    var weekNumber = weeks + 1, trimester = null;
+    if (days >= 0) trimester = weeks < 14 ? 1 : weeks < 28 ? 2 : 3;
+    return { days: days, weeks: weeks, extraDays: extraDays, weekNumber: days >= 0 ? weekNumber : null, trimester: trimester, label: weeks + 'w' + extraDays + 'd', daysUntilEdd: diffDays(edd, onDate) };
+  }
+
+  var api = { parseISODate: parseISODate, addDays: addDays, diffDays: diffDays, iso: iso, formatLong: formatLong,
+    eddFromLmp: eddFromLmp, eddFromConception: eddFromConception, eddFromIvfTransfer: eddFromIvfTransfer, gestationalAge: gestationalAge };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.PregCalcWidget = api;
+  if (typeof document === 'undefined') return;
+
+  function $(id) { return document.getElementById(id); }
+  function todayISO() {
+    var n = new Date();
+    return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  }
+  function showError(msg) {
+    var el = $('error');
+    el.hidden = !msg; el.textContent = msg || '';
+    if (msg) $('results').hidden = true;
+  }
+  function render(result, asOfISO) {
+    var asOf = parseISODate(asOfISO);
+    if (!asOf) throw new Error('Enter a valid date for gestational age.');
+    var ga = gestationalAge(result.edd, asOf);
+    $('edd').textContent = formatLong(result.edd);
+    if (result.method === 'lmp') {
+      var s = result.adjustmentDays;
+      $('method-note').textContent = 'From LMP ' + formatLong(result.lmp) + ' \u00b7 ' + (s === 0 ? '28-day cycle, no adjustment' : (s > 0 ? '+' : '') + s + ' day' + (Math.abs(s) === 1 ? '' : 's') + ' for a ' + result.cycleLength + '-day cycle') + '.';
+    } else if (result.method === 'conception') {
+      $('method-note').textContent = 'Conception ' + formatLong(result.conception) + ' + 266 days.';
+    } else {
+      $('method-note').textContent = 'Day ' + result.embryoDay + ' transfer on ' + formatLong(result.transfer) + ' \u00b7 transfer + ' + result.daysTransferToEdd + ' days.';
+    }
+    if (ga.days < 0) {
+      $('ga').textContent = 'Not started'; $('week').textContent = '\u2014'; $('trimester').textContent = '\u2014';
+    } else {
+      $('ga').textContent = ga.label; $('week').textContent = 'Week ' + ga.weekNumber;
+      $('trimester').textContent = ['', 'First', 'Second', 'Third'][ga.trimester];
+    }
+    $('equiv-lmp').textContent = formatLong(result.equivalentLmp);
+    $('remaining').textContent = ga.daysUntilEdd > 0 ? ga.daysUntilEdd + ' days' : ga.daysUntilEdd === 0 ? 'Due today' : Math.abs(ga.daysUntilEdd) + ' days past';
+    $('results').hidden = false;
+    showError('');
+  }
+  var tabs = ['lmp', 'conception', 'ivf'];
+  function setTab(which) {
+    tabs.forEach(function (t) {
+      var on = t === which;
+      $('tab-' + t).classList.toggle('is-active', on);
+      $('tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
+      $('panel-' + t).hidden = !on;
+    });
+    $('results').hidden = true; showError('');
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var today = todayISO();
+    tabs.forEach(function (t) {
+      $('asof-' + t).value = today;
+      $('tab-' + t).addEventListener('click', function () { setTab(t); });
+    });
+    $('panel-lmp').addEventListener('submit', function (e) {
+      e.preventDefault();
+      try { render(eddFromLmp($('lmp').value, $('cycle').value), $('asof-lmp').value); } catch (err) { showError(err.message); }
+    });
+    $('panel-conception').addEventListener('submit', function (e) {
+      e.preventDefault();
+      try { render(eddFromConception($('conception').value), $('asof-conception').value); } catch (err) { showError(err.message); }
+    });
+    $('panel-ivf').addEventListener('submit', function (e) {
+      e.preventDefault();
+      try {
+        var stage = document.querySelector('input[name="stage"]:checked');
+        render(eddFromIvfTransfer($('transfer').value, stage ? stage.value : ''), $('asof-ivf').value);
+      } catch (err) { showError(err.message); }
+    });
+  });
+})(typeof self !== 'undefined' ? self : this);
+</script>
+</body>
+</html>
