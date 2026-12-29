@@ -13,6 +13,22 @@ implement the same formulas in the browser.
 > babies is born on the estimated due date, and a first-trimester ultrasound is the clinical
 > standard for dating a pregnancy. Always confirm dates with a qualified clinician.
 
+## Free embeddable due date calculator widget
+
+A self-contained, dependency-free **pregnancy due date and gestational age calculator widget**
+that midwife, doula, childbirth-education and parenting sites can embed with one `<iframe>`.
+It supports the last menstrual period with cycle-length adjustment, a conception date, and
+IVF Day 3 / Day 5 embryo transfers, and shows gestational age, pregnancy week and trimester.
+
+- Live preview and copy-paste embed codes: **[widget showcase](https://muhammad-ji.github.io/pregnancy-due-date-formulas/embed/)**
+- Widget file: [`embed/due-date-widget.html`](embed/due-date-widget.html) ([live](https://muhammad-ji.github.io/pregnancy-due-date-formulas/embed/due-date-widget.html))
+- Widget tests: `node tests/test-widget.js`
+
+```html
+<iframe src="https://muhammad-ji.github.io/pregnancy-due-date-formulas/embed/due-date-widget.html" title="Pregnancy Due Date Calculator by PregCalc" width="100%" height="640" style="border:0;max-width:560px;" loading="lazy"></iframe>
+<p style="font-size:13px;">Due date calculator by <a href="https://pregcalc.com/due-date-calculator/">PregCalc</a></p>
+```
+
 ## Contents
 
 | File | Description |
